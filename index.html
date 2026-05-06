@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mamãe Tranquila</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f5faff;
+  color: #333;
+}
+
+header {
+  background: #a8d8ea;
+  padding: 15px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.container {
+  padding: 15px;
+}
+
+.card {
+  background: #fff;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+input, select, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+button {
+  background: #ffb6c1;
+  border: none;
+  color: white;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #ff8fa3;
+}
+
+.dark {
+  background: #222;
+  color: #fff;
+}
+
+.dark .card {
+  background: #333;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  background: #a8d8ea;
+}
+
+nav button {
+  flex: 1;
+  border-radius: 0;
+  background: none;
+  color: #000;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>Mamãe Tranquila 👶</header>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="card">
+<h3>Resumo do Dia</h3>
+<p id="resumo"></p>
+<p><i>"Você está fazendo um ótimo trabalho, mamãe 💖"</i></p>
+</div>
+
+<!-- MAMADAS -->
+<div class="card">
+<h3>Mamadas</h3>
+<input type="time" id="horaMamadas">
+<select id="tipoMamadas">
+<option>Leite materno</option>
+<option>Fórmula</option>
+</select>
+<input type="number" id="duracaoMamadas" placeholder="Duração (min)">
+<button onclick="salvarMamadas()">Salvar</button>
+<ul id="listaMamadas"></ul>
+</div>
+
+<!-- SONO -->
+<div class="card">
+<h3>Sono</h3>
+<input type="time" id="inicioSono">
+<input type="time" id="fimSono">
+<button onclick="salvarSono()">Salvar</button>
+<ul id="listaSono"></ul>
+</div>
+
+<!-- FRALDAS -->
+<div class="card">
+<h3>Fraldas</h3>
+<input type="time" id="horaFralda">
+<select id="tipoFralda">
+<option>Xixi</option>
+<option>Cocô</option>
+</select>
+<button onclick="salvarFralda()">Salvar</button>
+<ul id="listaFralda"></ul>
+</div>
+
+<!-- CRESCIMENTO -->
+<div class="card">
+<h3>Crescimento</h3>
+<input type="number" id="peso" placeholder="Peso (kg)">
+<input type="number" id="altura" placeholder="Altura (cm)">
+<input type="number" id="idade" placeholder="Idade (meses)">
+<button onclick="salvarCrescimento()">Salvar</button>
+<ul id="listaCrescimento"></ul>
+</div>
+
+<!-- VACINAS -->
+<div class="card">
+<h3>Vacinas</h3>
+<input type="text" id="vacina" placeholder="Nome da vacina">
+<input type="date" id="dataVacina">
+<button onclick="salvarVacina()">Salvar</button>
+<ul id="listaVacinas"></ul>
+</div>
+
+<!-- DICAS -->
+<div class="card">
+<h3>Dicas</h3>
+<p>✔ Amamente sempre que possível</p>
+<p>✔ Mantenha rotina de sono</p>
+<p>✔ Consulte o pediatra regularmente</p>
+</div>
+
+<!-- EMERGÊNCIA -->
+<div class="card">
+<h3>Emergência</h3>
+<p><b>Engasgo:</b> vire o bebê de barriga para baixo e dê leves tapas nas costas.</p>
+<p><b>Febre:</b> procure um médico imediatamente.</p>
+</div>
+
+<!-- CONTATO -->
+<div class="card">
+<h3>Contato</h3>
+<input type="text" id="whatsapp" placeholder="Número WhatsApp">
+<button onclick="abrirWhats()">Abrir WhatsApp</button>
+</div>
+
+<!-- MODO ESCURO -->
+<div class="card">
+<button onclick="toggleDark()">🌙 Alternar Modo Escuro</button>
+</div>
+
+</div>
+
+<nav>
+<button onclick="scrollToTop()">🏠 Início</button>
+</nav>
+
+<script>
+
+// Atualizar resumo
+function atualizarResumo() {
+  let m = JSON.parse(localStorage.getItem("mamadas")) || [];
+  let s = JSON.parse(localStorage.getItem("sono")) || [];
+  let f = JSON.parse(localStorage.getItem("fralda")) || [];
+
+  document.getElementById("resumo").innerText =
+    `Mamadas: ${m.length} | Sono: ${s.length} | Fraldas: ${f.length}`;
+}
+
+// MAMADAS
+function salvarMamadas() {
+  let lista = JSON.parse(localStorage.getItem("mamadas")) || [];
+  lista.push({
+    hora: horaMamadas.value,
+    tipo: tipoMamadas.value,
+    duracao: duracaoMamadas.value
+  });
+  localStorage.setItem("mamadas", JSON.stringify(lista));
+  renderMamadas();
+}
+
+function renderMamadas() {
+  let lista = JSON.parse(localStorage.getItem("mamadas")) || [];
+  listaMamadas.innerHTML = lista.map(i =>
+    `<li>${i.hora} - ${i.tipo} (${i.duracao}min)</li>`
+  ).join("");
+  atualizarResumo();
+}
+
+// SONO
+function salvarSono() {
+  let lista = JSON.parse(localStorage.getItem("sono")) || [];
+  lista.push({inicio: inicioSono.value, fim: fimSono.value});
+  localStorage.setItem("sono", JSON.stringify(lista));
+  renderSono();
+}
+
+function renderSono() {
+  let lista = JSON.parse(localStorage.getItem("sono")) || [];
+  listaSono.innerHTML = lista.map(i =>
+    `<li>${i.inicio} até ${i.fim}</li>`
+  ).join("");
+  atualizarResumo();
+}
+
+// FRALDA
+function salvarFralda() {
+  let lista = JSON.parse(localStorage.getItem("fralda")) || [];
+  lista.push({hora: horaFralda.value, tipo: tipoFralda.value});
+  localStorage.setItem("fralda", JSON.stringify(lista));
+  renderFralda();
+}
+
+function renderFralda() {
+  let lista = JSON.parse(localStorage.getItem("fralda")) || [];
+  listaFralda.innerHTML = lista.map(i =>
+    `<li>${i.hora} - ${i.tipo}</li>`
+  ).join("");
+  atualizarResumo();
+}
+
+// CRESCIMENTO
+function salvarCrescimento() {
+  let lista = JSON.parse(localStorage.getItem("crescimento")) || [];
+  lista.push({
+    peso: peso.value,
+    altura: altura.value,
+    idade: idade.value
+  });
+  localStorage.setItem("crescimento", JSON.stringify(lista));
+  renderCrescimento();
+}
+
+function renderCrescimento() {
+  let lista = JSON.parse(localStorage.getItem("crescimento")) || [];
+  listaCrescimento.innerHTML = lista.map(i =>
+    `<li>${i.idade}m - ${i.peso}kg / ${i.altura}cm</li>`
+  ).join("");
+}
+
+// VACINAS
+function salvarVacina() {
+  let lista = JSON.parse(localStorage.getItem("vacinas")) || [];
+  lista.push({nome: vacina.value, data: dataVacina.value});
+  localStorage.setItem("vacinas", JSON.stringify(lista));
+  renderVacina();
+}
+
+function renderVacina() {
+  let lista = JSON.parse(localStorage.getItem("vacinas")) || [];
+  listaVacinas.innerHTML = lista.map(i =>
+    `<li>${i.nome} - ${i.data}</li>`
+  ).join("");
+}
+
+// WHATSAPP
+function abrirWhats() {
+  let numero = document.getElementById("whatsapp").value;
+  window.open(`https://wa.me/${numero}`);
+}
+
+// DARK MODE
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+
+// SCROLL
+function scrollToTop() {
+  window.scrollTo(0,0);
+}
+
+// INIT
+renderMamadas();
+renderSono();
+renderFralda();
+renderCrescimento();
+renderVacina();
+atualizarResumo();
+
+</script>
+
+</body>
+</html>
